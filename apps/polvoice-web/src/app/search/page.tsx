@@ -1,0 +1,121 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useState } from "react";
+
+const SOURCE_LABELS: Record<string, string> = {
+  DIET_SPEECH: "Diet Speech",
+  DIET_QUESTION: "Diet Question",
+  LOCAL_COUNCIL_SPEECH: "Local Council",
+  PRESS_CONFERENCE: "Press Conference",
+  SNS_POST: "SNS",
+};
+
+interface SearchResult {
+  id: string;
+  title: string;
+  content: string;
+  source: string;
+  spokenAt: string;
+  meetingName: string | null;
+  politician: {
+    id: string;
+    name: string;
+    chamber: string | null;
+    municipality: string | null;
+    party: { name: string; shortName: string | null } | null;
+  };
+}
+
+interface SearchResponse {
+  data: SearchResult[];
+  pagination: { page: number; limit: number; total: number; totalPages: number };
+}
+
+export default function SearchPage() {
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<SearchResult[]>([]);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [searched, setSearched] = useState(false);
+
+  const handleSearch = useCallback(async () => {
+    if (!query.trim()) return;
+    setLoading(true);
+    setSearched(true);
+    try {
+      const res = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+      const data: SearchResponse = await res.json();
+      setResults(data.data);
+      setTotal(data.pagination.total);
+    } catch {
+      setResults([]);
+      setTotal(0);
+    } finally {
+      setLoading(false);
+    }
+  }, [query]);
+
+  return (
+    <div className="mx-auto max-w-4xl px-6 py-10">
+      <h1 className="mb-8 text-2xl font-bold text-white">Search</h1>
+
+      {/* Search bar */}
+      <div className="flex gap-3">
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+          placeholder="Search statements..."
+          className="flex-1 rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-white placeholder:text-[#6b7280] focus:border-emerald-500/50 focus:outline-none"
+        />
+        <button
+          type="button"
+          onClick={handleSearch}
+          disabled={loading}
+          className="rounded-lg bg-emerald-600 px-6 py-3 font-medium text-white transition-colors hover:bg-emerald-500 disabled:opacity-50"
+        >
+          {loading ? "..." : "Search"}
+        </button>
+      </div>
+
+      {/* Results */}
+      {searched && (
+        <div className="mt-6">
+          <p className="mb-4 text-sm text-[#8b949e]">
+            {total} result{total !== 1 ? "s" : ""} found
+          </p>
+          <div className="space-y-3">
+            {results.map((stmt) => (
+              <Link
+                key={stmt.id}
+                href={`/statements/${stmt.id}`}
+                className="block rounded-lg border border-white/6 bg-white/3 p-4 transition-colors hover:border-white/12 hover:bg-white/6"
+              >
+                <div className="flex items-center gap-2 text-sm text-[#8b949e]">
+                  <time className="font-mono text-xs text-emerald-400">
+                    {new Date(stmt.spokenAt).toLocaleDateString("ja-JP")}
+                  </time>
+                  <span className="rounded bg-white/10 px-1.5 py-0.5 text-xs">
+                    {SOURCE_LABELS[stmt.source] ?? stmt.source}
+                  </span>
+                  <span>{stmt.politician.name}</span>
+                  {stmt.politician.party && (
+                    <span className="text-[#6b7280]">
+                      ({stmt.politician.party.shortName ?? stmt.politician.party.name})
+                    </span>
+                  )}
+                </div>
+                <h3 className="mt-1 font-medium text-white">{stmt.title}</h3>
+                <p className="mt-1 line-clamp-2 text-sm text-[#8b949e]">
+                  {stmt.content.slice(0, 200)}
+                </p>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

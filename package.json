@@ -34,6 +34,7 @@
     "dev:socialguard": "pnpm --filter socialguard-web dev",
     "dev:portal": "pnpm --filter portal-web dev",
     "dev:broadlistening": "pnpm --filter broadlistening-web dev",
+    "dev:polvoice": "pnpm --filter polvoice-web dev",
     "ingest:prefectures": "pnpm --filter @ojpp/ingestion ingest:prefectures",
     "ingest:finance": "pnpm --filter @ojpp/ingestion ingest:finance",
     "ingest:parliament": "pnpm --filter @ojpp/ingestion ingest:parliament",
@@ -41,6 +42,8 @@
     "ingest:elections": "pnpm --filter @ojpp/ingestion ingest:elections",
     "ingest:culture": "pnpm --filter @ojpp/ingestion ingest:culture",
     "ingest:social": "pnpm --filter @ojpp/ingestion ingest:social",
+    "ingest:diet-speeches": "pnpm --filter @ojpp/ingestion ingest:diet-speeches",
+    "ingest:hayama-council": "pnpm --filter @ojpp/ingestion ingest:hayama-council",
     "ingest:all": "pnpm --filter @ojpp/ingestion ingest:all",
     "analyze": "ANALYZE=true pnpm --filter moneyglass-web build",
     "analyze:policydiff": "ANALYZE=true pnpm --filter policydiff-web build",
@@ -52,6 +55,7 @@
     "analyze:broadlistening": "ANALYZE=true pnpm --filter broadlistening-web build",
     "analyze:moneyglass-admin": "ANALYZE=true pnpm --filter moneyglass-admin build",
     "analyze:parliscope-admin": "ANALYZE=true pnpm --filter parliscope-admin build",
+    "analyze:polvoice": "ANALYZE=true pnpm --filter polvoice-web build",
     "clean": "rm -rf node_modules apps/*/node_modules packages/*/node_modules"
   },
   "pnpm": {

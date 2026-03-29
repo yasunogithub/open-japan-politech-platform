@@ -57,9 +57,11 @@ model Politician {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
+  municipality  String?  // LOCAL用: "hayama", "kamakura" etc.
   organizations PoliticalOrganization[]
   fundReports   FundReport[]
   votes         Vote[]
+  statements    PVStatement[]
 
   @@map("politicians")
 }
@@ -711,4 +713,40 @@ model BLEcosystemSnapshot {
   createdAt       DateTime @default(now())
 
   @@map("bl_ecosystem_snapshots")
+}
+
+// ============================================
+// PolVoice（政治家発言時系列DB）
+// ============================================
+
+/// 発言のソース種別
+enum StatementSource {
+  DIET_SPEECH           // 国会発言 (Kokkai API)
+  DIET_QUESTION         // 国会質問
+  LOCAL_COUNCIL_SPEECH  // 地方議会発言 (gijiroku)
+  PRESS_CONFERENCE      // 記者会見
+  SNS_POST              // SNS
+}
+
+/// 政治家の発言
+model PVStatement {
+  id            String          @id @default(cuid())
+  politicianId  String
+  politician    Politician      @relation(fields: [politicianId], references: [id])
+  source        StatementSource
+  title         String          // 会議名/トピック
+  content       String          // 発言全文
+  summary       String?         // AI要約
+  spokenAt      DateTime        // 発言日時
+  meetingName   String?         // 委員会/本会議名
+  sourceUrl     String?         // 原典URL
+  sourceId      String?         // 外部ID (dedup用: Kokkai speechID等)
+  embedding     Float[]         // ベクトル検索用
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  @@unique([source, sourceId])
+  @@index([politicianId, spokenAt])
+  @@index([spokenAt])
+  @@map("pv_statements")
 }
