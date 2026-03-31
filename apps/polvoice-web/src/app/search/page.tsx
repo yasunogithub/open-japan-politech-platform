@@ -18,6 +18,8 @@ interface SearchResult {
   source: string;
   spokenAt: string;
   meetingName: string | null;
+  score?: number;
+  matchType?: string;
   politician: {
     id: string;
     name: string;
@@ -30,7 +32,10 @@ interface SearchResult {
 interface SearchResponse {
   data: SearchResult[];
   pagination: { page: number; limit: number; total: number; totalPages: number };
+  searchType?: string;
 }
+
+type SearchMode = "hybrid" | "keyword" | "semantic";
 
 export default function SearchPage() {
   const [query, setQuery] = useState("");
@@ -38,27 +43,48 @@ export default function SearchPage() {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
+  const [mode, setMode] = useState<SearchMode>("hybrid");
+  const [searchType, setSearchType] = useState("");
 
   const handleSearch = useCallback(async () => {
     if (!query.trim()) return;
     setLoading(true);
     setSearched(true);
     try {
-      const res = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+      const res = await fetch(`/api/search?q=${encodeURIComponent(query)}&type=${mode}`);
       const data: SearchResponse = await res.json();
       setResults(data.data);
       setTotal(data.pagination.total);
+      setSearchType(data.searchType ?? mode);
     } catch {
       setResults([]);
       setTotal(0);
     } finally {
       setLoading(false);
     }
-  }, [query]);
+  }, [query, mode]);
 
   return (
     <div className="mx-auto max-w-4xl px-6 py-10">
       <h1 className="mb-8 text-2xl font-bold text-white">Search</h1>
+
+      {/* Search mode toggle */}
+      <div className="mb-4 flex gap-2">
+        {(["hybrid", "keyword", "semantic"] as const).map((m) => (
+          <button
+            key={m}
+            type="button"
+            onClick={() => setMode(m)}
+            className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+              mode === m
+                ? "bg-emerald-600 text-white"
+                : "border border-white/10 text-[#8b949e] hover:text-white"
+            }`}
+          >
+            {m.charAt(0).toUpperCase() + m.slice(1)}
+          </button>
+        ))}
+      </div>
 
       {/* Search bar */}
       <div className="flex gap-3">
@@ -85,6 +111,7 @@ export default function SearchPage() {
         <div className="mt-6">
           <p className="mb-4 text-sm text-[#8b949e]">
             {total} result{total !== 1 ? "s" : ""} found
+            {searchType && <span className="ml-2 text-[#6b7280]">({searchType})</span>}
           </p>
           <div className="space-y-3">
             {results.map((stmt) => (
@@ -107,7 +134,19 @@ export default function SearchPage() {
                     </span>
                   )}
                 </div>
-                <h3 className="mt-1 font-medium text-white">{stmt.title}</h3>
+                <div className="mt-1 flex items-center gap-2">
+                  <h3 className="font-medium text-white">{stmt.title}</h3>
+                  {stmt.score != null && stmt.score > 0 && (
+                    <span className="shrink-0 text-xs text-[#6b7280]">
+                      {(stmt.score * 100).toFixed(0)}%
+                    </span>
+                  )}
+                  {stmt.matchType && stmt.matchType !== "keyword" && (
+                    <span className="shrink-0 rounded bg-emerald-500/15 px-1.5 py-0.5 text-xs text-emerald-400">
+                      {stmt.matchType}
+                    </span>
+                  )}
+                </div>
                 <p className="mt-1 line-clamp-2 text-sm text-[#8b949e]">
                   {stmt.content.slice(0, 200)}
                 </p>
