@@ -25,6 +25,32 @@ export default async function StatementDetailPage({
 
   if (!statement) notFound();
 
+  // Fetch surrounding speeches from the same meeting for context
+  const contextStatements = statement.meetingName
+    ? await prisma.pVStatement.findMany({
+        where: {
+          meetingName: statement.meetingName,
+          spokenAt: statement.spokenAt,
+          id: { not: statement.id },
+        },
+        orderBy: { sourceId: "asc" },
+        include: { politician: true },
+        take: 100,
+      })
+    : [];
+
+  // Find the position of current statement in the meeting
+  const allInMeeting = [statement, ...contextStatements].sort((a, b) =>
+    (a.sourceId ?? "").localeCompare(b.sourceId ?? ""),
+  );
+  const currentIdx = allInMeeting.findIndex((s) => s.id === id);
+  const prevStatements = allInMeeting.slice(Math.max(0, currentIdx - 2), currentIdx);
+  const nextStatements = allInMeeting.slice(currentIdx + 1, currentIdx + 3);
+
+  const meetingUrl = statement.meetingName
+    ? `/meetings/${new Date(statement.spokenAt).toISOString().slice(0, 10)}/${encodeURIComponent(statement.meetingName)}?highlight=${id}`
+    : null;
+
   return (
     <div className="mx-auto max-w-4xl px-6 py-10">
       <Link href="/timeline" className="mb-6 inline-block text-sm text-emerald-400 hover:text-emerald-300">
@@ -90,6 +116,47 @@ export default async function StatementDetailPage({
             {statement.content}
           </div>
         </div>
+
+        {/* Context: surrounding speeches */}
+        {(prevStatements.length > 0 || nextStatements.length > 0) && (
+          <div className="mt-6 border-t border-white/6 pt-4">
+            <div className="mb-3 flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-[#8b949e]">Meeting Context</h3>
+              {meetingUrl && (
+                <Link href={meetingUrl} className="text-xs text-emerald-400 hover:text-emerald-300">
+                  View full meeting ({allInMeeting.length} speeches) &rarr;
+                </Link>
+              )}
+            </div>
+            <div className="space-y-2">
+              {prevStatements.map((s) => (
+                <Link
+                  key={s.id}
+                  href={`/statements/${s.id}`}
+                  className="block rounded border border-white/4 bg-white/2 p-3 text-xs text-[#6b7280] hover:border-white/8"
+                >
+                  <span className="text-[#8b949e]">{s.politician.name}</span>
+                  <span className="ml-2">{s.content.slice(0, 120)}...</span>
+                </Link>
+              ))}
+              <div className="rounded border border-emerald-500/30 bg-emerald-500/5 p-3 text-xs">
+                <span className="text-emerald-400">{statement.politician.name}</span>
+                <span className="ml-2 text-[#c9d1d9]">{statement.content.slice(0, 120)}...</span>
+                <span className="ml-1 text-emerald-400/60">(current)</span>
+              </div>
+              {nextStatements.map((s) => (
+                <Link
+                  key={s.id}
+                  href={`/statements/${s.id}`}
+                  className="block rounded border border-white/4 bg-white/2 p-3 text-xs text-[#6b7280] hover:border-white/8"
+                >
+                  <span className="text-[#8b949e]">{s.politician.name}</span>
+                  <span className="ml-2">{s.content.slice(0, 120)}...</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Source URL */}
         {statement.sourceUrl && (

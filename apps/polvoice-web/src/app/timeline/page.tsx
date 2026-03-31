@@ -87,6 +87,14 @@ export default async function TimelinePage({
                     {stmt.content.slice(0, 300)}
                   </p>
                 </Link>
+                {stmt.meetingName && (
+                  <Link
+                    href={`/meetings/${new Date(stmt.spokenAt).toISOString().slice(0, 10)}/${encodeURIComponent(stmt.meetingName)}`}
+                    className="mt-1 block pl-4 text-xs text-[#6b7280] hover:text-emerald-400"
+                  >
+                    View full meeting &rarr;
+                  </Link>
+                )}
               </div>
             ))}
           </div>
