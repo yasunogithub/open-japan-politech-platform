@@ -17,7 +17,8 @@ export default async function PoliticianDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const { id } = await params;
+  const { id: rawId } = await params;
+  const id = decodeURIComponent(rawId);
   const politician = await prisma.politician.findUnique({
     where: { id },
     include: {
