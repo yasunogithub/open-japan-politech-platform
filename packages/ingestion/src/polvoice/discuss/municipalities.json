@@ -1,0 +1,122 @@
+[
+  {
+    "id": "daito",
+    "name": "大東市議会",
+    "prefectureName": "大阪府",
+    "baseUrl": "https://daito.gijiroku.com/gikai/cgi/voiweb.exe"
+  },
+  {
+    "id": "ebina",
+    "name": "海老名市議会",
+    "prefectureName": "神奈川県",
+    "baseUrl": "https://ebina.gijiroku.com/voices/cgi/voiweb.exe"
+  },
+  {
+    "id": "fuji",
+    "name": "富士市議会",
+    "prefectureName": "静岡県",
+    "baseUrl": "https://fuji.gijiroku.com/voices/cgi/voiweb.exe"
+  },
+  {
+    "id": "funabashi",
+    "name": "船橋市議会",
+    "prefectureName": "千葉県",
+    "baseUrl": "https://funabashi.gijiroku.com/voices/cgi/voiweb.exe"
+  },
+  {
+    "id": "hayama",
+    "name": "葉山町議会",
+    "prefectureName": "神奈川県",
+    "baseUrl": "https://hayama-gikai.gijiroku.com/voices/cgi/voiweb.exe"
+  },
+  {
+    "id": "higashiosaka",
+    "name": "東大阪市議会",
+    "prefectureName": "大阪府",
+    "baseUrl": "https://higashiosaka.gijiroku.com/gikai/cgi/voiweb.exe"
+  },
+  {
+    "id": "himeji",
+    "name": "姫路市議会",
+    "prefectureName": "兵庫県",
+    "baseUrl": "https://himeji.gijiroku.com/voices/cgi/voiweb.exe"
+  },
+  {
+    "id": "hiroshima",
+    "name": "広島市議会",
+    "prefectureName": "広島県",
+    "baseUrl": "https://hiroshima.gijiroku.com/voices/cgi/voiweb.exe"
+  },
+  {
+    "id": "itabashi",
+    "name": "板橋区議会",
+    "prefectureName": "東京都",
+    "baseUrl": "https://itabashi.gijiroku.com/voices/cgi/voiweb.exe"
+  },
+  {
+    "id": "kumamoto",
+    "name": "熊本市議会",
+    "prefectureName": "熊本県",
+    "baseUrl": "https://kumamoto.gijiroku.com/voices/cgi/voiweb.exe"
+  },
+  {
+    "id": "nagano",
+    "name": "長野市議会",
+    "prefectureName": "長野県",
+    "baseUrl": "https://nagano.gijiroku.com/voices/cgi/voiweb.exe"
+  },
+  {
+    "id": "ota",
+    "name": "大田区議会",
+    "prefectureName": "東京都",
+    "baseUrl": "https://ota.gijiroku.com/voices/cgi/voiweb.exe"
+  },
+  {
+    "id": "sapporo",
+    "name": "札幌市議会",
+    "prefectureName": "北海道",
+    "baseUrl": "https://sapporo.gijiroku.com/voices/cgi/voiweb.exe"
+  },
+  {
+    "id": "taito",
+    "name": "台東区議会",
+    "prefectureName": "東京都",
+    "baseUrl": "https://taito.gijiroku.com/voices/cgi/voiweb.exe"
+  },
+  {
+    "id": "takarazuka",
+    "name": "宝塚市議会",
+    "prefectureName": "兵庫県",
+    "baseUrl": "https://takarazuka.gijiroku.com/voices/cgi/voiweb.exe"
+  },
+  {
+    "id": "takasaki",
+    "name": "高崎市議会",
+    "prefectureName": "群馬県",
+    "baseUrl": "https://takasaki.gijiroku.com/voices/cgi/voiweb.exe"
+  },
+  {
+    "id": "tsukuba",
+    "name": "つくば市議会",
+    "prefectureName": "茨城県",
+    "baseUrl": "https://tsukuba.gijiroku.com/voices/cgi/voiweb.exe"
+  },
+  {
+    "id": "warabi",
+    "name": "蕨市議会",
+    "prefectureName": "埼玉県",
+    "baseUrl": "https://warabi.gijiroku.com/voices/cgi/voiweb.exe"
+  },
+  {
+    "id": "yamato",
+    "name": "大和市議会",
+    "prefectureName": "神奈川県",
+    "baseUrl": "https://yamato.gijiroku.com/voices/cgi/voiweb.exe"
+  },
+  {
+    "id": "yao",
+    "name": "八尾市議会",
+    "prefectureName": "大阪府",
+    "baseUrl": "https://yao.gijiroku.com/voices/cgi/voiweb.exe"
+  }
+]

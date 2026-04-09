@@ -2,22 +2,53 @@ import { prisma } from "@ojpp/db";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { LinkedKeywordsText } from "@/components/linked-keywords-text";
+import { CreateTopicFromSelectionButton } from "@/components/create-topic-from-selection-button";
+import { getTopicDefinitions, getTopicsForText } from "@/lib/polvoice-topics";
+import { sanitizeStatementContent } from "@/lib/sanitize-statement-content";
+
 export const dynamic = "force-dynamic";
 
-const SOURCE_LABELS: Record<string, string> = {
-  DIET_SPEECH: "National Diet Speech",
-  DIET_QUESTION: "Diet Question",
-  LOCAL_COUNCIL_SPEECH: "Local Council Speech",
-  PRESS_CONFERENCE: "Press Conference",
-  SNS_POST: "SNS Post",
+const SOURCE_LABELS: Record<string, { ja: string; en: string }> = {
+  DIET_SPEECH: { ja: "国会発言", en: "National Diet Speech" },
+  DIET_QUESTION: { ja: "国会質問", en: "Diet Question" },
+  LOCAL_COUNCIL_SPEECH: { ja: "地方議会発言", en: "Local Council Speech" },
+  PRESS_CONFERENCE: { ja: "記者会見", en: "Press Conference" },
+  SNS_POST: { ja: "SNS投稿", en: "SNS Post" },
 };
+
+const collator = new Intl.Collator("ja-JP", { numeric: true, sensitivity: "base" });
+
+function getStatementOrderKey(statement: { sourceId: string | null; spokenAt: Date; id: string }) {
+  return {
+    sourceId: statement.sourceId ?? "",
+    spokenAtMs: statement.spokenAt.getTime(),
+    id: statement.id,
+  };
+}
+
+function compareStatements(
+  a: { sourceId: string | null; spokenAt: Date; id: string },
+  b: { sourceId: string | null; spokenAt: Date; id: string },
+) {
+  const aKey = getStatementOrderKey(a);
+  const bKey = getStatementOrderKey(b);
+  const sourceCompare = collator.compare(aKey.sourceId, bKey.sourceId);
+  if (sourceCompare !== 0) return sourceCompare;
+  if (aKey.spokenAtMs !== bKey.spokenAtMs) return aKey.spokenAtMs - bKey.spokenAtMs;
+  return collator.compare(aKey.id, bKey.id);
+}
 
 export default async function StatementDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams?: Promise<{ lang?: string }>;
 }) {
   const { id } = await params;
+  const search = (await searchParams) ?? {};
+  const lang = search.lang === "en" ? "en" : "ja";
   const statement = await prisma.pVStatement.findUnique({
     where: { id },
     include: { politician: { include: { party: true } } },
@@ -25,43 +56,54 @@ export default async function StatementDetailPage({
 
   if (!statement) notFound();
 
+  const meetingDayStart = new Date(statement.spokenAt);
+  meetingDayStart.setHours(0, 0, 0, 0);
+  const meetingDayEnd = new Date(statement.spokenAt);
+  meetingDayEnd.setHours(23, 59, 59, 999);
+
   // Fetch surrounding speeches from the same meeting for context
   const contextStatements = statement.meetingName
     ? await prisma.pVStatement.findMany({
         where: {
           meetingName: statement.meetingName,
-          spokenAt: statement.spokenAt,
+          spokenAt: {
+            gte: meetingDayStart,
+            lte: meetingDayEnd,
+          },
           id: { not: statement.id },
         },
-        orderBy: { sourceId: "asc" },
+        orderBy: [{ sourceId: "asc" }, { spokenAt: "asc" }, { id: "asc" }],
         include: { politician: true },
         take: 100,
       })
     : [];
 
   // Find the position of current statement in the meeting
-  const allInMeeting = [statement, ...contextStatements].sort((a, b) =>
-    (a.sourceId ?? "").localeCompare(b.sourceId ?? ""),
-  );
+  const allInMeeting = [statement, ...contextStatements].sort(compareStatements);
   const currentIdx = allInMeeting.findIndex((s) => s.id === id);
+  const previousStatement = currentIdx > 0 ? allInMeeting[currentIdx - 1] : null;
+  const nextStatement = currentIdx >= 0 && currentIdx < allInMeeting.length - 1 ? allInMeeting[currentIdx + 1] : null;
   const prevStatements = allInMeeting.slice(Math.max(0, currentIdx - 2), currentIdx);
   const nextStatements = allInMeeting.slice(currentIdx + 1, currentIdx + 3);
 
   const meetingUrl = statement.meetingName
     ? `/meetings/${new Date(statement.spokenAt).toISOString().slice(0, 10)}/${encodeURIComponent(statement.meetingName)}?highlight=${id}`
     : null;
+  const sanitizedContent = sanitizeStatementContent(statement.content);
+  const topicDefinitions = await getTopicDefinitions();
+  const relatedTopics = getTopicsForText(`${statement.title}\n${sanitizedContent}`, topicDefinitions);
 
   return (
     <div className="mx-auto max-w-4xl px-6 py-10">
-      <Link href="/timeline" className="mb-6 inline-block text-sm text-emerald-400 hover:text-emerald-300">
-        &larr; Back to Timeline
+      <Link href="/timeline" className="mb-6 inline-block text-sm text-[var(--pv-accent)] hover:opacity-80">
+        &larr; {lang === "en" ? "Back to Timeline" : "タイムラインに戻る"}
       </Link>
 
-      <div className="rounded-lg border border-white/6 bg-white/3 p-6">
+      <div className="pv-card rounded-lg p-6">
         {/* Header */}
-        <div className="flex items-center gap-2 text-sm text-[#8b949e]">
-          <span className="rounded bg-emerald-500/15 px-2 py-0.5 text-xs text-emerald-400">
-            {SOURCE_LABELS[statement.source] ?? statement.source}
+        <div className="flex items-center gap-2 text-sm text-[var(--pv-text-secondary)]">
+          <span className="pv-badge rounded px-2 py-0.5 text-xs">
+            {SOURCE_LABELS[statement.source]?.[lang] ?? statement.source}
           </span>
           <time className="font-mono">
             {new Date(statement.spokenAt).toLocaleDateString("ja-JP", {
@@ -72,26 +114,40 @@ export default async function StatementDetailPage({
           </time>
         </div>
 
-        <h1 className="mt-3 text-2xl font-bold text-white">{statement.title}</h1>
+        <h1 className="mt-3 text-2xl font-bold text-[var(--pv-text-primary)]">{statement.title}</h1>
 
         {statement.meetingName && (
-          <p className="mt-1 text-sm text-[#6b7280]">{statement.meetingName}</p>
+          <p className="mt-1 text-sm text-[var(--pv-text-muted)]">{statement.meetingName}</p>
+        )}
+
+        {relatedTopics.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {relatedTopics.map((topic) => (
+              <Link
+                key={topic.slug}
+                href={`/topics/${topic.slug}`}
+                className="pv-badge rounded-full px-3 py-1 text-xs hover:opacity-80"
+              >
+                {topic.label}
+              </Link>
+            ))}
+          </div>
         )}
 
         {/* Speaker info */}
-        <div className="mt-4 flex items-center gap-3 rounded-lg border border-white/6 bg-white/3 p-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400">
+        <div className="pv-card mt-4 flex items-center gap-3 rounded-lg p-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--pv-accent-soft)] text-[var(--pv-accent)]">
             {statement.politician.name.charAt(0)}
           </div>
           <div>
             <Link
               href={`/politicians/${statement.politician.id}`}
-              className="font-medium text-white hover:text-emerald-400"
+              className="font-medium text-[var(--pv-text-primary)] hover:text-[var(--pv-accent)]"
             >
               {statement.politician.name}
             </Link>
             {statement.politician.party && (
-              <p className="text-xs text-[#6b7280]">
+              <p className="text-xs text-[var(--pv-text-muted)]">
                 {statement.politician.party.name}
                 {statement.politician.chamber === "LOCAL" && statement.politician.municipality && (
                   <> | {statement.politician.municipality}</>
@@ -102,29 +158,76 @@ export default async function StatementDetailPage({
         </div>
 
         {/* Summary */}
-        {statement.summary && (
-          <div className="mt-6 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-4">
-            <h3 className="mb-2 text-sm font-semibold text-emerald-400">AI Summary</h3>
-            <p className="text-sm text-[#8b949e]">{statement.summary}</p>
+        {/* Full text */}
+        <div className="mt-6">
+          <h3 className="mb-3 text-sm font-semibold text-[var(--pv-text-secondary)]">{lang === "en" ? "Full Text" : "全文"}</h3>
+          <CreateTopicFromSelectionButton lang={lang} />
+          <LinkedKeywordsText
+            text={sanitizedContent}
+            topics={topicDefinitions}
+            className="whitespace-pre-wrap text-sm leading-relaxed text-[var(--pv-text-primary)]"
+          />
+        </div>
+
+        {(previousStatement || nextStatement) && (
+          <div className="mt-6 border-t border-[var(--pv-border-card)] pt-4">
+            <div className="mb-3 flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-[var(--pv-text-secondary)]">Conversation Navigation</h3>
+              <span className="text-xs text-[var(--pv-text-muted)]">
+                {currentIdx + 1} / {allInMeeting.length}
+              </span>
+            </div>
+            <div className="grid gap-3 md:grid-cols-2">
+              {previousStatement ? (
+                <Link
+                  href={`/statements/${previousStatement.id}`}
+                  className="pv-card pv-card-hover rounded-lg p-4"
+                >
+                  <div className="text-[11px] uppercase tracking-wide text-[var(--pv-text-muted)]">
+                    {lang === "en" ? "Previous Statement" : "前の発言"}
+                  </div>
+                  <div className="mt-2 text-sm font-medium text-[var(--pv-text-primary)]">{previousStatement.politician.name}</div>
+                  <div className="mt-2 line-clamp-3 text-sm text-[var(--pv-text-secondary)]">
+                    {sanitizeStatementContent(previousStatement.content)}
+                  </div>
+                </Link>
+              ) : (
+                <div className="rounded-lg border border-dashed border-[var(--pv-border-card)] bg-[var(--pv-bg-card)] p-4 text-sm text-[var(--pv-text-muted)]">
+                  {lang === "en" ? "There is no earlier statement." : "これより前の発言はありません。"}
+                </div>
+              )}
+              {nextStatement ? (
+                <Link
+                  href={`/statements/${nextStatement.id}`}
+                  className="rounded-lg border border-[var(--pv-accent)]/20 bg-[var(--pv-accent-soft)] p-4 hover:opacity-90"
+                >
+                  <div className="text-[11px] uppercase tracking-wide text-[var(--pv-accent)]/70">
+                    {lang === "en" ? "Next Statement" : "次の発言"}
+                  </div>
+                  <div className="mt-2 text-sm font-medium text-[var(--pv-text-primary)]">{nextStatement.politician.name}</div>
+                  <div className="mt-2 line-clamp-3 text-sm text-[var(--pv-text-secondary)]">
+                    {sanitizeStatementContent(nextStatement.content)}
+                  </div>
+                </Link>
+              ) : (
+                <div className="rounded-lg border border-dashed border-[var(--pv-border-card)] bg-[var(--pv-bg-card)] p-4 text-sm text-[var(--pv-text-muted)]">
+                  {lang === "en" ? "There is no later statement." : "これより後の発言はありません。"}
+                </div>
+              )}
+            </div>
           </div>
         )}
 
-        {/* Full text */}
-        <div className="mt-6">
-          <h3 className="mb-3 text-sm font-semibold text-[#8b949e]">Full Text</h3>
-          <div className="whitespace-pre-wrap text-sm leading-relaxed text-[#c9d1d9]">
-            {statement.content}
-          </div>
-        </div>
-
         {/* Context: surrounding speeches */}
         {(prevStatements.length > 0 || nextStatements.length > 0) && (
-          <div className="mt-6 border-t border-white/6 pt-4">
+          <div className="mt-6 border-t border-[var(--pv-border-card)] pt-4">
             <div className="mb-3 flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-[#8b949e]">Meeting Context</h3>
+              <h3 className="text-sm font-semibold text-[var(--pv-text-secondary)]">{lang === "en" ? "Meeting Context" : "会議の前後文脈"}</h3>
               {meetingUrl && (
-                <Link href={meetingUrl} className="text-xs text-emerald-400 hover:text-emerald-300">
-                  View full meeting ({allInMeeting.length} speeches) &rarr;
+                <Link href={meetingUrl} className="text-xs text-[var(--pv-accent)] hover:opacity-80">
+                  {lang === "en"
+                    ? `View full meeting (${allInMeeting.length} speeches) →`
+                    : `会議全体を見る（${allInMeeting.length}件） →`}
                 </Link>
               )}
             </div>
@@ -133,41 +236,94 @@ export default async function StatementDetailPage({
                 <Link
                   key={s.id}
                   href={`/statements/${s.id}`}
-                  className="block rounded border border-white/4 bg-white/2 p-3 text-xs text-[#6b7280] hover:border-white/8"
+                  className="pv-card pv-card-hover block rounded p-3 text-xs text-[var(--pv-text-muted)]"
                 >
-                  <span className="text-[#8b949e]">{s.politician.name}</span>
-                  <span className="ml-2">{s.content.slice(0, 120)}...</span>
+                  <div className="mb-1 text-[11px] uppercase tracking-wide text-[var(--pv-text-muted)]">
+                    {lang === "en" ? "Previous" : "前"}
+                  </div>
+                  <span className="text-[var(--pv-text-secondary)]">{s.politician.name}</span>
+                  <span className="ml-2">{sanitizeStatementContent(s.content).slice(0, 120)}...</span>
                 </Link>
               ))}
-              <div className="rounded border border-emerald-500/30 bg-emerald-500/5 p-3 text-xs">
-                <span className="text-emerald-400">{statement.politician.name}</span>
-                <span className="ml-2 text-[#c9d1d9]">{statement.content.slice(0, 120)}...</span>
-                <span className="ml-1 text-emerald-400/60">(current)</span>
+              <div className="rounded border border-[var(--pv-accent)]/30 bg-[var(--pv-accent-soft)] p-3 text-xs">
+                <div className="mb-1 text-[11px] uppercase tracking-wide text-[var(--pv-accent)]/70">
+                  {lang === "en" ? "Current" : "現在"}
+                </div>
+                <span className="text-[var(--pv-accent)]">{statement.politician.name}</span>
+                <span className="ml-2 text-[var(--pv-text-primary)]">{sanitizedContent.slice(0, 120)}...</span>
+                <span className="ml-1 text-[var(--pv-accent)]/60">(current)</span>
               </div>
               {nextStatements.map((s) => (
                 <Link
                   key={s.id}
                   href={`/statements/${s.id}`}
-                  className="block rounded border border-white/4 bg-white/2 p-3 text-xs text-[#6b7280] hover:border-white/8"
+                  className="pv-card pv-card-hover block rounded p-3 text-xs text-[var(--pv-text-muted)]"
                 >
-                  <span className="text-[#8b949e]">{s.politician.name}</span>
-                  <span className="ml-2">{s.content.slice(0, 120)}...</span>
+                  <div className="mb-1 text-[11px] uppercase tracking-wide text-[var(--pv-text-muted)]">
+                    {lang === "en" ? "Next" : "次"}
+                  </div>
+                  <span className="text-[var(--pv-text-secondary)]">{s.politician.name}</span>
+                  <span className="ml-2">{sanitizeStatementContent(s.content).slice(0, 120)}...</span>
                 </Link>
               ))}
             </div>
           </div>
         )}
 
+        {allInMeeting.length > 1 && (
+          <div className="mt-6 border-t border-[var(--pv-border-card)] pt-4">
+            <div className="mb-3 flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-[var(--pv-text-secondary)]">{lang === "en" ? "Meeting Flow" : "会議の流れ"}</h3>
+              <span className="text-xs text-[var(--pv-text-muted)]">
+                {lang === "en" ? "Move through the same meeting in chronological order" : "同じ会議内を時系列で移動"}
+              </span>
+            </div>
+            <div className="space-y-2">
+              {allInMeeting.map((s, index) => {
+                const isCurrent = s.id === statement.id;
+                return (
+                  <Link
+                    key={s.id}
+                  href={`/statements/${s.id}`}
+                  className={`block rounded-lg border p-3 text-sm transition-colors ${
+                    isCurrent
+                        ? "border-[var(--pv-accent)]/30 bg-[var(--pv-accent-soft)]"
+                        : "border-[var(--pv-border-card)] bg-[var(--pv-bg-card)] hover:border-[var(--pv-border-card-hover)] hover:bg-[var(--pv-bg-card-hover)]"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span className="text-xs text-[var(--pv-text-muted)]">#{index + 1}</span>
+                        <span className={isCurrent ? "text-[var(--pv-accent)]" : "text-[var(--pv-text-primary)]"}>
+                          {s.politician.name}
+                        </span>
+                      </div>
+                      {isCurrent && (
+                        <span className="shrink-0 text-[11px] uppercase tracking-wide text-[var(--pv-accent)]/70">
+                          {lang === "en" ? "Current" : "現在"}
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-2 line-clamp-2 text-xs text-[var(--pv-text-secondary)]">
+                      {sanitizeStatementContent(s.content)}
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* Source URL */}
         {statement.sourceUrl && (
-          <div className="mt-6 border-t border-white/6 pt-4">
+          <div className="mt-6 border-t border-[var(--pv-border-card)] pt-4">
             <a
               href={statement.sourceUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-sm text-emerald-400 hover:text-emerald-300"
+              className="text-sm text-[var(--pv-accent)] hover:opacity-80"
             >
-              View original source &rarr;
+              {lang === "en" ? "View original source →" : "元ソースを見る →"}
             </a>
           </div>
         )}

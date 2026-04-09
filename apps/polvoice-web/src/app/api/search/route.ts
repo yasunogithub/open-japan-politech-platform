@@ -4,6 +4,8 @@ import { handleApiError, jsonResponse } from "@ojpp/api";
 import { prisma } from "@ojpp/db";
 import type { NextRequest } from "next/server";
 
+import { sanitizeStatementContent } from "@/lib/sanitize-statement-content";
+
 // In-memory embedding cache for vector search
 let embeddingCache: { id: string; embedding: number[] }[] | null = null;
 let vocabularyCache: { terms: string[]; idf: number[] } | null = null;
@@ -87,7 +89,12 @@ async function keywordSearch(
   ]);
 
   return jsonResponse({
-    data: statements.map((s) => ({ ...s, score: 1, matchType: "keyword" })),
+    data: statements.map((s) => ({
+      ...s,
+      content: sanitizeStatementContent(s.content),
+      score: 1,
+      matchType: "keyword",
+    })),
     pagination: { page: 1, limit, total, totalPages: Math.ceil(total / limit) },
     searchType: "keyword",
   });
@@ -127,7 +134,12 @@ async function semanticSearch(
 
   // Re-sort by score and limit
   const results = statements
-    .map((s) => ({ ...s, score: scoreMap.get(s.id) ?? 0, matchType: "semantic" as const }))
+    .map((s) => ({
+      ...s,
+      content: sanitizeStatementContent(s.content),
+      score: scoreMap.get(s.id) ?? 0,
+      matchType: "semantic" as const,
+    }))
     .sort((a, b) => b.score - a.score)
     .slice(0, limit);
 
@@ -198,7 +210,12 @@ async function hybridSearch(
   const results = statements
     .map((s) => {
       const info = scoreMap.get(s.id);
-      return { ...s, score: info?.score ?? 0, matchType: info?.matchType ?? "unknown" };
+      return {
+        ...s,
+        content: sanitizeStatementContent(s.content),
+        score: info?.score ?? 0,
+        matchType: info?.matchType ?? "unknown",
+      };
     })
     .sort((a, b) => b.score - a.score);
 

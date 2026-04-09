@@ -28,29 +28,30 @@ export const metadata: Metadata = {
 };
 
 const NAV_ITEMS = [
-  { href: "/", label: "Dashboard" },
-  { href: "/timeline", label: "Timeline" },
-  { href: "/search", label: "Search" },
-  { href: "/politicians", label: "Politicians" },
-  { href: "/about", label: "About" },
+  { href: "/", label: "ホーム" },
+  { href: "/timeline", label: "時系列" },
+  { href: "/search", label: "検索" },
+  { href: "/topics", label: "トピック" },
+  { href: "/politicians", label: "政治家" },
+  { href: "/about", label: "概要" },
 ];
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="ja" className={`${inter.variable} ${notoSansJP.variable}`}>
-      <body className="min-h-screen bg-[#0f0f23] font-sans text-white antialiased">
+      <body className="min-h-screen bg-[linear-gradient(180deg,var(--pv-bg-primary),var(--pv-bg-secondary))] font-sans text-[var(--pv-text-primary)] antialiased transition-colors duration-200">
         <DarkNavigationBar items={NAV_ITEMS} />
-        <div className="border-b border-emerald-500/20 bg-emerald-500/5 px-6 py-2 text-center text-xs text-emerald-400/90">
-          v0.1 Preview — Data sources: Kokkai API + Hayama Town Council
+        <div className="border-b border-[var(--pv-border-card)] bg-[var(--pv-accent-soft)] px-6 py-2 text-center text-xs text-[var(--pv-accent)]">
+          v0.1 Preview | データソース: 国会会議録 API + 葉山町議会
         </div>
         <SmoothScrollProvider>
           <main>{children}</main>
         </SmoothScrollProvider>
         <ScrollReveal>
-          <footer className="border-t border-white/5 bg-[#0a0a1a] px-6 py-12 text-center text-sm text-[#8b949e]">
+          <footer className="border-t border-[var(--pv-border-card)] bg-[var(--pv-nav-bg)] px-6 py-12 text-center text-sm text-[var(--pv-text-secondary)] backdrop-blur-md">
             <div className="mx-auto max-w-7xl">
-              <p>Political statements, searchable across national and local government</p>
-              <p className="mt-2 text-[#6b7280]">
+              <p>国会から地方議会まで、政治家の発言を横断して検索できます。</p>
+              <p className="mt-2 text-[var(--pv-text-muted)]">
                 Open Japan PoliTech Platform v0.1 | AGPL-3.0-or-later
               </p>
             </div>

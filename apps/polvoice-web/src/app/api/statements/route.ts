@@ -4,6 +4,8 @@ import { buildPaginatedResponse, handleApiError, jsonResponse, parsePagination }
 import { prisma } from "@ojpp/db";
 import type { NextRequest } from "next/server";
 
+import { sanitizeStatementContent } from "@/lib/sanitize-statement-content";
+
 export async function GET(request: NextRequest) {
   try {
     const { page, limit, skip } = parsePagination(request);
@@ -36,7 +38,16 @@ export async function GET(request: NextRequest) {
       prisma.pVStatement.count({ where }),
     ]);
 
-    return jsonResponse(buildPaginatedResponse(statements, total, { page, limit, skip }));
+    return jsonResponse(
+      buildPaginatedResponse(
+        statements.map((statement) => ({
+          ...statement,
+          content: sanitizeStatementContent(statement.content),
+        })),
+        total,
+        { page, limit, skip },
+      ),
+    );
   } catch (error) {
     return handleApiError(error);
   }

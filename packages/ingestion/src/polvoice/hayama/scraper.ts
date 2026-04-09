@@ -191,12 +191,33 @@ export function parseTranscript(html: string): SpeechBlock[] {
           .trim()
       : text;
 
-    if (speaker && speechText.length > 10) {
-      blocks.push({ huid, speaker, role, text: speechText });
+    const cleanedSpeechText = cleanTranscriptText(speechText);
+
+    if (speaker && cleanedSpeechText.length > 10) {
+      blocks.push({ huid, speaker, role, text: cleanedSpeechText });
     }
   }
 
   return blocks;
+}
+
+function cleanTranscriptText(text: string): string {
+  let cleaned = text.replace(/\n{3,}/g, "\n\n");
+  const markers = [
+    "function get_view_no",
+    "var i;",
+    "if( self.frames.name == 'hat' )",
+    "(version = 0)",
+  ];
+
+  for (const marker of markers) {
+    const index = cleaned.indexOf(marker);
+    if (index >= 0) {
+      cleaned = cleaned.slice(0, index);
+    }
+  }
+
+  return cleaned.trim();
 }
 
 /**

@@ -741,6 +741,7 @@ model PVStatement {
   meetingName   String?         // 委員会/本会議名
   sourceUrl     String?         // 原典URL
   sourceId      String?         // 外部ID (dedup用: Kokkai speechID等)
+  speakerName   String?         // raw speaker name from transcript
   embedding     Float[]         // ベクトル検索用
   createdAt     DateTime        @default(now())
   updatedAt     DateTime        @updatedAt
