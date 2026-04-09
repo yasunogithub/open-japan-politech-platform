@@ -1,0 +1,67 @@
+name: Ingest Diet Speeches
+
+on:
+  schedule:
+    # Weekly on Monday at 04:00 UTC (13:00 JST)
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+    inputs:
+      from:
+        description: "Start date (YYYY-MM-DD, blank = 30 days ago)"
+        required: false
+        type: string
+      until:
+        description: "End date (YYYY-MM-DD, blank = today)"
+        required: false
+        type: string
+      max-per-politician:
+        description: "Max speeches per politician"
+        required: false
+        type: string
+        default: "100"
+
+jobs:
+  ingest:
+    name: Ingest Diet Speeches
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:generate
+
+      - name: Run ingestion
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
+          INPUT_FROM: ${{ inputs.from }}
+          INPUT_UNTIL: ${{ inputs.until }}
+          INPUT_MAX: ${{ inputs.max-per-politician || '100' }}
+        run: |
+          FROM="${INPUT_FROM:-$(date -d '30 days ago' +%Y-%m-%d)}"
+          UNTIL="${INPUT_UNTIL:-$(date +%Y-%m-%d)}"
+          pnpm --filter @ojpp/ingestion ingest:diet-bulk -- \
+            --from "$FROM" --until "$UNTIL" --max "$INPUT_MAX"
+
+  embeddings:
+    name: Trigger Embedding Generation
+    runs-on: ubuntu-latest
+    needs: [ingest]
+    if: ${{ needs.ingest.result == 'success' }}
+    permissions:
+      actions: write
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: 'generate-embeddings.yml',
+              ref: context.ref,
+            })

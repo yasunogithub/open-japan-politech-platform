@@ -1,14 +1,7 @@
 "use client";
 
+import { AnimatePresence, motion, useInView, type Variants } from "motion/react";
 import { type ReactNode, useRef } from "react";
-import {
-  motion,
-  useInView,
-  useScroll,
-  useTransform,
-  AnimatePresence,
-  type Variants,
-} from "motion/react";
 
 /* ───── FadeIn ───── */
 interface FadeInProps {
@@ -58,19 +51,15 @@ interface ScrollRevealProps {
   width?: "fit-content" | "100%";
 }
 
-export function ScrollReveal({
-  children,
-  className,
-  width = "100%",
-}: ScrollRevealProps) {
+export function ScrollReveal({ children, className, width = "100%" }: ScrollRevealProps) {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-60px" });
 
   return (
     <div ref={ref} style={{ width }} className={className}>
       <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        animate={isInView ? { opacity: 1, y: 0 } : {}}
+        initial={{ opacity: 0 }}
+        animate={isInView ? { opacity: 1 } : {}}
         transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
       >
         {children}
@@ -90,10 +79,9 @@ const staggerContainer: Variants = {
 };
 
 const staggerItem: Variants = {
-  hidden: { opacity: 0, y: 20 },
+  hidden: { opacity: 0 },
   show: {
     opacity: 1,
-    y: 0,
     transition: { duration: 0.4, ease: [0.25, 0.46, 0.45, 0.94] },
   },
 };
@@ -120,13 +108,7 @@ export function StaggerGrid({ children, className }: StaggerGridProps) {
   );
 }
 
-export function StaggerItem({
-  children,
-  className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+export function StaggerItem({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <motion.div className={className} variants={staggerItem}>
       {children}
@@ -145,9 +127,9 @@ export function PageTransition({
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -8 }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
       transition={{ duration: 0.3, ease: [0.25, 0.46, 0.45, 0.94] }}
     >
       {children}
@@ -191,11 +173,7 @@ export function AnimatedBar({
               minWidth: seg.value > 0 ? "2px" : "0",
             }}
             initial={{ width: "0%" }}
-            animate={
-              isInView
-                ? { width: `${(seg.value / total) * 100}%` }
-                : { width: "0%" }
-            }
+            animate={isInView ? { width: `${(seg.value / total) * 100}%` } : { width: "0%" }}
             transition={{
               duration: 0.8,
               delay: i * 0.05,
@@ -205,9 +183,7 @@ export function AnimatedBar({
             }}
             title={seg.label}
           >
-            {seg.value >= total * 0.05 && (
-              <span className="truncate px-1">{seg.label}</span>
-            )}
+            {seg.value >= total * 0.05 && <span className="truncate px-1">{seg.label}</span>}
           </motion.div>
         ))}
       </div>
