@@ -88,3 +88,21 @@ jobs:
           fi
           ARGS="$ARGS --max $INPUT_MAX"
           pnpm --filter @ojpp/ingestion ingest:council -- $ARGS
+
+  embeddings:
+    name: Trigger Embedding Generation
+    runs-on: ubuntu-latest
+    needs: [ingest]
+    if: ${{ needs.ingest.result == 'success' }}
+    permissions:
+      actions: write
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: 'generate-embeddings.yml',
+              ref: context.ref,
+            })
