@@ -29,13 +29,6 @@
     "searchTerms": ["統一教会", "旧統一教会", "世界平和統一家庭連合"]
   },
   {
-    "slug": "統一教会",
-    "label": "統一教会",
-    "aliases": [],
-    "description": "統一教会",
-    "searchTerms": ["統一教会"]
-  },
-  {
     "slug": "inflation",
     "label": "物価高",
     "aliases": ["物価高騰", "インフレ"],

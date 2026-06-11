@@ -79,9 +79,31 @@ export async function getTopicDefinitions(): Promise<PolvoiceTopicDefinition[]> 
     throw new Error("Topic dictionary must be a JSON array.");
   }
 
-  return parsed
+  const normalized = parsed
     .map(normalizeTopicDefinition)
     .filter((topic): topic is PolvoiceTopicDefinition => topic !== null);
+
+  const bySlug = new Map<string, PolvoiceTopicDefinition>();
+  for (const topic of normalized) {
+    const existing = bySlug.get(topic.slug);
+    if (!existing || topic.description.length > existing.description.length) {
+      bySlug.set(topic.slug, topic);
+    }
+  }
+
+  const byLabel = new Map<string, PolvoiceTopicDefinition>();
+  for (const topic of bySlug.values()) {
+    const existing = byLabel.get(topic.label);
+    if (
+      !existing ||
+      topic.description.length > existing.description.length ||
+      topic.searchTerms.length > existing.searchTerms.length
+    ) {
+      byLabel.set(topic.label, topic);
+    }
+  }
+
+  return Array.from(byLabel.values()).sort((a, b) => a.label.localeCompare(b.label, "ja-JP"));
 }
 
 export async function getTopicBySlug(slug: string) {
