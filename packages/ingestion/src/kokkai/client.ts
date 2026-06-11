@@ -2,7 +2,7 @@
 // Node.js fetch follows redirects by default, but we use the canonical URL to avoid latency.
 const KOKKAI_BASE = "https://kokkai.ndl.go.jp/api";
 
-const RATE_LIMIT_MS = 3000;
+const RATE_LIMIT_MS = Number(process.env.KOKKAI_RATE_LIMIT_MS ?? "3000");
 let lastRequestTime = 0;
 
 async function rateLimitedFetch(url: string): Promise<Response> {

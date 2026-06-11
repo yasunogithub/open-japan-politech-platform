@@ -1,0 +1,215 @@
+@import "tailwindcss";
+@import "@ojpp/ui/theme.css";
+
+/* PolVoice Dark Theme */
+:root {
+  --pv-bg-primary: #0f0f23;
+  --pv-bg-secondary: #0d1a2d;
+  --pv-bg-card: rgba(255, 255, 255, 0.03);
+  --pv-bg-card-hover: rgba(255, 255, 255, 0.06);
+  --pv-border-card: rgba(255, 255, 255, 0.06);
+  --pv-border-card-hover: rgba(255, 255, 255, 0.12);
+  --pv-accent: #10b981;
+  --pv-accent-light: #34d399;
+  --pv-accent-soft: rgba(16, 185, 129, 0.14);
+  --pv-text-primary: #ffffff;
+  --pv-text-secondary: #a8b3bf;
+  --pv-text-muted: #9ca3af;
+  --pv-accent-button-text: #0f172a;
+  --pv-nav-bg: rgba(13, 17, 23, 0.85);
+  --pv-nav-bg-scrolled: rgba(13, 17, 23, 0.95);
+  --pv-timeline-line: rgba(16, 185, 129, 0.3);
+  --pv-timeline-dot: #10b981;
+  --pv-page-overlay:
+    radial-gradient(circle at top left, rgba(16, 185, 129, 0.18), transparent 32%),
+    radial-gradient(circle at bottom right, rgba(52, 211, 153, 0.14), transparent 28%);
+}
+
+html[data-pv-theme="pink-navy"] {
+  --pv-bg-primary: #fff7fb;
+  --pv-bg-secondary: #ffeef6;
+  --pv-bg-card: rgba(255, 255, 255, 0.82);
+  --pv-bg-card-hover: rgba(255, 255, 255, 0.94);
+  --pv-border-card: rgba(244, 114, 182, 0.18);
+  --pv-border-card-hover: rgba(244, 114, 182, 0.34);
+  --pv-accent: #ec4899;
+  --pv-accent-light: #f472b6;
+  --pv-accent-soft: rgba(236, 72, 153, 0.12);
+  --pv-text-primary: #4a284b;
+  --pv-text-secondary: #8b5f76;
+  --pv-text-muted: #7a4d62;
+  --pv-accent-button-text: #0f172a;
+  --pv-nav-bg: rgba(255, 247, 251, 0.88);
+  --pv-nav-bg-scrolled: rgba(255, 247, 251, 0.95);
+  --pv-page-overlay:
+    radial-gradient(circle at top left, rgba(236, 72, 153, 0.22), transparent 34%),
+    radial-gradient(circle at bottom right, rgba(99, 102, 241, 0.16), transparent 30%);
+}
+
+html[data-pv-theme="emerald-slate"] {
+  --pv-bg-primary: #0f0f23;
+  --pv-bg-secondary: #0d1a2d;
+  --pv-bg-card: rgba(255, 255, 255, 0.03);
+  --pv-bg-card-hover: rgba(255, 255, 255, 0.06);
+  --pv-border-card: rgba(255, 255, 255, 0.06);
+  --pv-border-card-hover: rgba(255, 255, 255, 0.12);
+  --pv-accent: #10b981;
+  --pv-accent-light: #34d399;
+  --pv-accent-soft: rgba(16, 185, 129, 0.14);
+  --pv-text-primary: #ffffff;
+  --pv-text-secondary: #a8b3bf;
+  --pv-text-muted: #9ca3af;
+  --pv-accent-button-text: #0f172a;
+  --pv-nav-bg: rgba(13, 17, 23, 0.85);
+  --pv-nav-bg-scrolled: rgba(13, 17, 23, 0.95);
+  --pv-page-overlay:
+    radial-gradient(circle at top left, rgba(16, 185, 129, 0.18), transparent 32%),
+    radial-gradient(circle at bottom right, rgba(52, 211, 153, 0.14), transparent 28%);
+}
+
+html[data-pv-theme="amber-cream"] {
+  --pv-bg-primary: #fffaf2;
+  --pv-bg-secondary: #fef3c7;
+  --pv-bg-card: rgba(255, 251, 235, 0.84);
+  --pv-bg-card-hover: rgba(255, 255, 255, 0.96);
+  --pv-border-card: rgba(245, 158, 11, 0.18);
+  --pv-border-card-hover: rgba(245, 158, 11, 0.34);
+  --pv-accent: #f59e0b;
+  --pv-accent-light: #fbbf24;
+  --pv-accent-soft: rgba(245, 158, 11, 0.12);
+  --pv-text-primary: #5b3f1b;
+  --pv-text-secondary: #8b6b3d;
+  --pv-text-muted: #7a5c2e;
+  --pv-accent-button-text: #422006;
+  --pv-nav-bg: rgba(255, 250, 242, 0.9);
+  --pv-nav-bg-scrolled: rgba(255, 250, 242, 0.96);
+  --pv-page-overlay:
+    radial-gradient(circle at top left, rgba(245, 158, 11, 0.18), transparent 34%),
+    radial-gradient(circle at bottom right, rgba(251, 191, 36, 0.14), transparent 30%);
+}
+
+html[data-pv-theme="brown-sand"] {
+  --pv-bg-primary: #f4f0e8;
+  --pv-bg-secondary: #ece4d7;
+  --pv-bg-card: rgba(255, 252, 247, 0.82);
+  --pv-bg-card-hover: rgba(255, 252, 247, 0.94);
+  --pv-border-card: rgba(120, 92, 64, 0.18);
+  --pv-border-card-hover: rgba(120, 92, 64, 0.32);
+  --pv-accent: #8c5b34;
+  --pv-accent-light: #b17b54;
+  --pv-accent-soft: rgba(140, 91, 52, 0.12);
+  --pv-text-primary: #43352a;
+  --pv-text-secondary: #6b5d51;
+  --pv-text-muted: #5c4f44;
+  --pv-accent-button-text: #ffffff;
+  --pv-nav-bg: rgba(244, 240, 232, 0.9);
+  --pv-nav-bg-scrolled: rgba(244, 240, 232, 0.96);
+  --pv-page-overlay:
+    radial-gradient(circle at top left, rgba(140, 91, 52, 0.16), transparent 34%),
+    radial-gradient(circle at bottom right, rgba(177, 123, 84, 0.14), transparent 30%);
+}
+
+html,
+body {
+  min-height: 100%;
+  background: linear-gradient(180deg, var(--pv-bg-primary) 0%, var(--pv-bg-secondary) 100%);
+  color: var(--pv-text-primary);
+  transition:
+    background 220ms ease,
+    color 220ms ease;
+}
+
+body {
+  position: relative;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--pv-page-overlay);
+  pointer-events: none;
+  transition: background-image 220ms ease;
+}
+
+.pv-card {
+  border: 1px solid var(--pv-border-card);
+  background: var(--pv-bg-card);
+  color: var(--pv-text-primary);
+  transition:
+    background 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.pv-card-hover:hover {
+  border-color: var(--pv-border-card-hover);
+  background: var(--pv-bg-card-hover);
+}
+
+.pv-muted {
+  color: var(--pv-text-secondary);
+}
+
+.pv-subtle {
+  color: var(--pv-text-muted);
+}
+
+.pv-badge {
+  border: 1px solid var(--pv-border-card);
+  background: var(--pv-accent-soft);
+  color: var(--pv-accent);
+}
+
+.pv-outline-button {
+  border: 1px solid var(--pv-border-card);
+  color: var(--pv-text-secondary);
+  transition:
+    border-color 180ms ease,
+    color 180ms ease,
+    background 180ms ease;
+}
+
+.pv-outline-button:hover {
+  border-color: var(--pv-border-card-hover);
+  color: var(--pv-text-primary);
+  background: var(--pv-bg-card-hover);
+}
+
+.pv-accent-button {
+  background: var(--pv-accent);
+  color: var(--pv-accent-button-text, #ffffff);
+  transition:
+    filter 180ms ease,
+    transform 180ms ease;
+}
+
+.pv-accent-button:hover {
+  filter: brightness(1.04);
+}
+
+.pv-input {
+  border: 1px solid var(--pv-border-card);
+  background: color-mix(in srgb, var(--pv-bg-card) 88%, white 12%);
+  color: var(--pv-text-primary);
+}
+
+.pv-input::placeholder {
+  color: var(--pv-text-muted);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.02);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}

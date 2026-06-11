@@ -1,14 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
+  "ignoreCommand": "npx turbo-ignore parliscope-admin",
   "installCommand": "pnpm install",
   "buildCommand": "pnpm --filter @ojpp/db generate && bash ../../scripts/copy-prisma-engine.sh && pnpm --filter parliscope-admin build",
   "headers": [
     {
       "source": "/api/(.*)",
-      "headers": [
-        { "key": "Cache-Control", "value": "s-maxage=60, stale-while-revalidate=300" }
-      ]
+      "headers": [{ "key": "Cache-Control", "value": "s-maxage=60, stale-while-revalidate=300" }]
     },
     {
       "source": "/(.*)",

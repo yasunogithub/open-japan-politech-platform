@@ -1,6 +1,6 @@
 {
   "name": "open-japan-politech-platform",
-  "version": "0.1.2",
+  "version": "0.1.5",
   "private": true,
   "description": "AIエージェント時代の政治インフラ — 政党にも企業にもよらない、完全オープンな政治テクノロジー基盤",
   "license": "AGPL-3.0-or-later",
@@ -33,6 +33,8 @@
     "dev:culturescope": "pnpm --filter culturescope-web dev",
     "dev:socialguard": "pnpm --filter socialguard-web dev",
     "dev:portal": "pnpm --filter portal-web dev",
+    "dev:broadlistening": "pnpm --filter broadlistening-web dev",
+    "dev:polvoice": "pnpm --filter polvoice-web dev",
     "ingest:prefectures": "pnpm --filter @ojpp/ingestion ingest:prefectures",
     "ingest:finance": "pnpm --filter @ojpp/ingestion ingest:finance",
     "ingest:parliament": "pnpm --filter @ojpp/ingestion ingest:parliament",
@@ -40,11 +42,34 @@
     "ingest:elections": "pnpm --filter @ojpp/ingestion ingest:elections",
     "ingest:culture": "pnpm --filter @ojpp/ingestion ingest:culture",
     "ingest:social": "pnpm --filter @ojpp/ingestion ingest:social",
+    "ingest:diet-speeches": "pnpm --filter @ojpp/ingestion ingest:diet-speeches",
+    "ingest:hayama-council": "pnpm --filter @ojpp/ingestion ingest:hayama-council",
     "ingest:all": "pnpm --filter @ojpp/ingestion ingest:all",
+    "analyze": "ANALYZE=true pnpm --filter moneyglass-web build",
+    "analyze:policydiff": "ANALYZE=true pnpm --filter policydiff-web build",
+    "analyze:parliscope": "ANALYZE=true pnpm --filter parliscope-web build",
+    "analyze:seatmap": "ANALYZE=true pnpm --filter seatmap-web build",
+    "analyze:culturescope": "ANALYZE=true pnpm --filter culturescope-web build",
+    "analyze:socialguard": "ANALYZE=true pnpm --filter socialguard-web build",
+    "analyze:portal": "ANALYZE=true pnpm --filter portal-web build",
+    "analyze:broadlistening": "ANALYZE=true pnpm --filter broadlistening-web build",
+    "analyze:moneyglass-admin": "ANALYZE=true pnpm --filter moneyglass-admin build",
+    "analyze:parliscope-admin": "ANALYZE=true pnpm --filter parliscope-admin build",
+    "analyze:polvoice": "ANALYZE=true pnpm --filter polvoice-web build",
     "clean": "rm -rf node_modules apps/*/node_modules packages/*/node_modules"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/client",
+      "@prisma/engines",
+      "prisma",
+      "esbuild",
+      "sharp"
+    ]
   },
   "devDependencies": {
     "@biomejs/biome": "^2.3.0",
-    "typescript": "^5.7.0"
+    "@next/bundle-analyzer": "^16.1.6",
+    "typescript": "catalog:"
   }
 }

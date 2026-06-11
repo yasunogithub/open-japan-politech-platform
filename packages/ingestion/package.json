@@ -17,6 +17,15 @@
     "ingest:real-bills": "dotenv -e ../../.env -- tsx src/kokkai/seed-real-bills.ts",
     "ingest:culture": "dotenv -e ../../.env -- tsx src/cultural-policy/seed-cultural-data.ts",
     "ingest:social": "dotenv -e ../../.env -- tsx src/social-security/seed-social-security.ts",
+    "ingest:polvoice-supplemental-politicians": "dotenv -e ../../.env -- tsx src/politicians/seed-polvoice-supplemental.ts",
+    "ingest:diet-speeches": "dotenv -e ../../.env -- tsx src/polvoice/ingest-diet-speeches.ts",
+    "ingest:diet-bulk": "dotenv -e ../../.env -- tsx src/polvoice/ingest-diet-bulk.ts",
+    "ingest:diet-all": "dotenv -e ../../.env -- tsx src/polvoice/ingest-diet-all.ts",
+    "ingest:diet-meeting": "dotenv -e ../../.env -- tsx src/polvoice/ingest-diet-meeting.ts",
+    "discover:councils": "dotenv -e ../../.env -- tsx src/polvoice/discuss/discover-municipalities.ts",
+    "ingest:council": "dotenv -e ../../.env -- tsx src/polvoice/discuss/ingest-council.ts",
+    "ingest:council:all": "dotenv -e ../../.env -- tsx src/polvoice/discuss/ingest-council.ts -- --all",
+    "ingest:hayama-council": "dotenv -e ../../.env -- tsx src/polvoice/ingest-hayama-council.ts",
     "ingest:all": "pnpm ingest:prefectures && pnpm ingest:finance && pnpm ingest:real-finance && pnpm ingest:parliament && pnpm ingest:real-bills && pnpm ingest:manifesto && pnpm ingest:elections && pnpm ingest:councillors && pnpm ingest:representatives && pnpm ingest:culture && pnpm ingest:social",
     "test": "vitest run"
   },
@@ -24,9 +33,9 @@
     "@ojpp/db": "workspace:*"
   },
   "devDependencies": {
-    "dotenv-cli": "^11.0.0",
-    "tsx": "^4.21.0",
-    "typescript": "^5.7.0",
-    "vitest": "^3.0.0"
+    "dotenv-cli": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }

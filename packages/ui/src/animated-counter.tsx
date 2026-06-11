@@ -1,7 +1,7 @@
 "use client";
 
+import { motion, useSpring } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { useSpring, motion } from "motion/react";
 
 interface AnimatedCounterProps {
   from?: number;
@@ -66,7 +66,7 @@ export function AnimatedCounter({
   }, [springValue]);
 
   return (
-    <motion.span ref={ref} className={className}>
+    <motion.span ref={ref} className={className} style={{ fontVariantNumeric: "tabular-nums" }}>
       {prefix}
       {display.toLocaleString()}
       {suffix}
