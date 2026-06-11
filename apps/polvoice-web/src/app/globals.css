@@ -13,8 +13,9 @@
   --pv-accent-light: #34d399;
   --pv-accent-soft: rgba(16, 185, 129, 0.14);
   --pv-text-primary: #ffffff;
-  --pv-text-secondary: #8b949e;
-  --pv-text-muted: #6b7280;
+  --pv-text-secondary: #a8b3bf;
+  --pv-text-muted: #9ca3af;
+  --pv-accent-button-text: #0f172a;
   --pv-nav-bg: rgba(13, 17, 23, 0.85);
   --pv-nav-bg-scrolled: rgba(13, 17, 23, 0.95);
   --pv-timeline-line: rgba(16, 185, 129, 0.3);
@@ -36,7 +37,8 @@ html[data-pv-theme="pink-navy"] {
   --pv-accent-soft: rgba(236, 72, 153, 0.12);
   --pv-text-primary: #4a284b;
   --pv-text-secondary: #8b5f76;
-  --pv-text-muted: #b47f96;
+  --pv-text-muted: #7a4d62;
+  --pv-accent-button-text: #0f172a;
   --pv-nav-bg: rgba(255, 247, 251, 0.88);
   --pv-nav-bg-scrolled: rgba(255, 247, 251, 0.95);
   --pv-page-overlay:
@@ -55,8 +57,9 @@ html[data-pv-theme="emerald-slate"] {
   --pv-accent-light: #34d399;
   --pv-accent-soft: rgba(16, 185, 129, 0.14);
   --pv-text-primary: #ffffff;
-  --pv-text-secondary: #8b949e;
-  --pv-text-muted: #6b7280;
+  --pv-text-secondary: #a8b3bf;
+  --pv-text-muted: #9ca3af;
+  --pv-accent-button-text: #0f172a;
   --pv-nav-bg: rgba(13, 17, 23, 0.85);
   --pv-nav-bg-scrolled: rgba(13, 17, 23, 0.95);
   --pv-page-overlay:
@@ -76,7 +79,8 @@ html[data-pv-theme="amber-cream"] {
   --pv-accent-soft: rgba(245, 158, 11, 0.12);
   --pv-text-primary: #5b3f1b;
   --pv-text-secondary: #8b6b3d;
-  --pv-text-muted: #b08958;
+  --pv-text-muted: #7a5c2e;
+  --pv-accent-button-text: #422006;
   --pv-nav-bg: rgba(255, 250, 242, 0.9);
   --pv-nav-bg-scrolled: rgba(255, 250, 242, 0.96);
   --pv-page-overlay:
@@ -96,7 +100,8 @@ html[data-pv-theme="brown-sand"] {
   --pv-accent-soft: rgba(140, 91, 52, 0.12);
   --pv-text-primary: #43352a;
   --pv-text-secondary: #6b5d51;
-  --pv-text-muted: #93867a;
+  --pv-text-muted: #5c4f44;
+  --pv-accent-button-text: #ffffff;
   --pv-nav-bg: rgba(244, 240, 232, 0.9);
   --pv-nav-bg-scrolled: rgba(244, 240, 232, 0.96);
   --pv-page-overlay:
@@ -174,7 +179,7 @@ body::before {
 
 .pv-accent-button {
   background: var(--pv-accent);
-  color: white;
+  color: var(--pv-accent-button-text, #ffffff);
   transition:
     filter 180ms ease,
     transform 180ms ease;

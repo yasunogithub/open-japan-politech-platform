@@ -2,6 +2,8 @@ import type { Chamber } from "@ojpp/db";
 import { prisma } from "@ojpp/db";
 import Link from "next/link";
 
+import { getLang } from "@/lib/i18n";
+
 export const dynamic = "force-dynamic";
 
 type SortKey = "latest" | "count" | "name";
@@ -132,18 +134,22 @@ export default async function PoliticiansPage({
   }>;
 }) {
   const params = await searchParams;
-  const sort = (params.sort === "count" || params.sort === "name" ? params.sort : "latest") as SortKey;
-  const scope = (params.scope === "national" || params.scope === "local" ? params.scope : "all") as ScopeKey;
-  const lang = (params.lang === "en" ? "en" : "ja") as LangKey;
+  const sort = (
+    params.sort === "count" || params.sort === "name" ? params.sort : "latest"
+  ) as SortKey;
+  const scope = (
+    params.scope === "national" || params.scope === "local" ? params.scope : "all"
+  ) as ScopeKey;
+  const lang = getLang(params.lang) as LangKey;
   const municipality = scope === "local" ? params.municipality?.trim() || undefined : undefined;
   const copy = COPY[lang];
 
   const where: {
-    statements: { some: {} };
+    statements: { some: { id: { not: "" } } };
     chamber?: Chamber | { in: Chamber[] };
     municipality?: string;
   } = {
-    statements: { some: {} },
+    statements: { some: { id: { not: "" } } },
   };
 
   if (scope === "national") {
@@ -223,19 +229,21 @@ export default async function PoliticiansPage({
     <div className="mx-auto max-w-6xl px-6 py-10">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white">{copy.title}</h1>
-          <p className="mt-2 text-sm text-[#8b949e]">{copy.subtitle(sortedPoliticians.length)}</p>
+          <h1 className="text-2xl font-bold text-[var(--pv-text-primary)]">{copy.title}</h1>
+          <p className="mt-2 text-sm text-[var(--pv-text-secondary)]">
+            {copy.subtitle(sortedPoliticians.length)}
+          </p>
         </div>
         <div className="flex items-center gap-2 text-xs">
-          <span className="text-[#6b7280]">{copy.language}</span>
+          <span className="text-[var(--pv-text-muted)]">{copy.language}</span>
           {(["ja", "en"] as const).map((option) => (
             <Link
               key={option}
               href={buildHref({ lang: option, sort, scope, municipality })}
               className={`rounded border px-3 py-2 transition-colors ${
                 lang === option
-                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
-                  : "border-white/10 text-[#8b949e] hover:border-white/20 hover:text-white"
+                  ? "border-[var(--pv-border-card-hover)] bg-[var(--pv-accent-soft)] text-[var(--pv-accent-light)]"
+                  : "border-[var(--pv-border-card)] text-[var(--pv-text-secondary)] hover:border-[var(--pv-border-card-hover)] hover:text-[var(--pv-text-primary)]"
               }`}
             >
               {option.toUpperCase()}
@@ -249,36 +257,43 @@ export default async function PoliticiansPage({
           href={buildHref({ lang, sort, scope: "national" })}
           className={`rounded-xl border p-4 transition-colors ${
             scope === "national"
-              ? "border-emerald-500/30 bg-emerald-500/10"
-              : "border-white/8 bg-white/3 hover:border-white/15"
+              ? "border-[var(--pv-border-card-hover)] bg-[var(--pv-accent-soft)]"
+              : "border-[var(--pv-border-card)] bg-[var(--pv-bg-card)] hover:border-white/15"
           }`}
         >
-          <div className="text-xs text-[#6b7280]">{copy.nationalCount}</div>
-          <div className="mt-1 text-2xl font-semibold text-white">{nationalCount.toLocaleString()}</div>
+          <div className="text-xs text-[var(--pv-text-muted)]">{copy.nationalCount}</div>
+          <div className="mt-1 text-2xl font-semibold text-[var(--pv-text-primary)]">
+            {nationalCount.toLocaleString()}
+          </div>
         </Link>
         <Link
           href={buildHref({ lang, sort, scope: "local" })}
           className={`rounded-xl border p-4 transition-colors ${
             scope === "local"
-              ? "border-emerald-500/30 bg-emerald-500/10"
-              : "border-white/8 bg-white/3 hover:border-white/15"
+              ? "border-[var(--pv-border-card-hover)] bg-[var(--pv-accent-soft)]"
+              : "border-[var(--pv-border-card)] bg-[var(--pv-bg-card)] hover:border-white/15"
           }`}
         >
-          <div className="text-xs text-[#6b7280]">{copy.localCount}</div>
-          <div className="mt-1 text-2xl font-semibold text-white">{localCount.toLocaleString()}</div>
+          <div className="text-xs text-[var(--pv-text-muted)]">{copy.localCount}</div>
+          <div className="mt-1 text-2xl font-semibold text-[var(--pv-text-primary)]">
+            {localCount.toLocaleString()}
+          </div>
         </Link>
       </div>
 
-      <form method="get" className="mb-6 rounded-xl border border-white/8 bg-white/3 p-4">
-        <div className="mb-3 text-sm font-medium text-white">{copy.filters}</div>
+      <form
+        method="get"
+        className="mb-6 rounded-xl border border-[var(--pv-border-card)] bg-[var(--pv-bg-card)] p-4"
+      >
+        <div className="mb-3 text-sm font-medium text-[var(--pv-text-primary)]">{copy.filters}</div>
         <input type="hidden" name="lang" value={lang} />
         <div className="grid gap-3 md:grid-cols-4">
           <label className="space-y-2 text-sm">
-            <span className="block text-[#8b949e]">{copy.scope}</span>
+            <span className="block text-[var(--pv-text-secondary)]">{copy.scope}</span>
             <select
               name="scope"
               defaultValue={scope}
-              className="w-full rounded-lg border border-white/10 bg-[#0f172a] px-3 py-2 text-white outline-none focus:border-emerald-500/40"
+              className="w-full rounded-lg border border-[var(--pv-border-card)] bg-[var(--pv-bg-secondary)] px-3 py-2 text-[var(--pv-text-primary)] outline-none focus:border-[var(--pv-border-card-hover)]"
             >
               {(["all", "national", "local"] as const).map((option) => (
                 <option key={option} value={option}>
@@ -289,11 +304,11 @@ export default async function PoliticiansPage({
           </label>
 
           <label className="space-y-2 text-sm">
-            <span className="block text-[#8b949e]">{copy.sort}</span>
+            <span className="block text-[var(--pv-text-secondary)]">{copy.sort}</span>
             <select
               name="sort"
               defaultValue={sort}
-              className="w-full rounded-lg border border-white/10 bg-[#0f172a] px-3 py-2 text-white outline-none focus:border-emerald-500/40"
+              className="w-full rounded-lg border border-[var(--pv-border-card)] bg-[var(--pv-bg-secondary)] px-3 py-2 text-[var(--pv-text-primary)] outline-none focus:border-[var(--pv-border-card-hover)]"
             >
               {(["latest", "count", "name"] as const).map((option) => (
                 <option key={option} value={option}>
@@ -304,11 +319,11 @@ export default async function PoliticiansPage({
           </label>
 
           <label className="space-y-2 text-sm md:col-span-2">
-            <span className="block text-[#8b949e]">{copy.municipality}</span>
+            <span className="block text-[var(--pv-text-secondary)]">{copy.municipality}</span>
             <select
               name="municipality"
               defaultValue={municipality ?? ""}
-              className="w-full rounded-lg border border-white/10 bg-[#0f172a] px-3 py-2 text-white outline-none focus:border-emerald-500/40"
+              className="w-full rounded-lg border border-[var(--pv-border-card)] bg-[var(--pv-bg-secondary)] px-3 py-2 text-[var(--pv-text-primary)] outline-none focus:border-[var(--pv-border-card-hover)]"
             >
               <option value="">{copy.municipalityAll}</option>
               {municipalities.map((item) => (
@@ -323,13 +338,13 @@ export default async function PoliticiansPage({
         <div className="mt-4 flex gap-3">
           <button
             type="submit"
-            className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-500"
+            className="rounded-lg pv-accent-button px-4 py-2 text-sm font-medium text-[var(--pv-text-primary)] transition-colors "
           >
             {copy.apply}
           </button>
           <Link
             href={buildHref({ lang, sort: "latest", scope: "all" })}
-            className="rounded-lg border border-white/10 px-4 py-2 text-sm text-[#8b949e] transition-colors hover:border-white/20 hover:text-white"
+            className="rounded-lg border border-[var(--pv-border-card)] px-4 py-2 text-sm text-[var(--pv-text-secondary)] transition-colors hover:border-[var(--pv-border-card-hover)] hover:text-[var(--pv-text-primary)]"
           >
             Reset
           </Link>
@@ -337,22 +352,24 @@ export default async function PoliticiansPage({
       </form>
 
       {sortedPoliticians.length === 0 ? (
-        <p className="text-[#6b7280]">{copy.noData}</p>
+        <p className="text-[var(--pv-text-muted)]">{copy.noData}</p>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {sortedPoliticians.map((politician) => (
             <Link
               key={politician.id}
               href={`/politicians/${politician.id}`}
-              className="rounded-lg border border-white/6 bg-white/3 p-4 transition-colors hover:border-white/12 hover:bg-white/6"
+              className="rounded-lg border border-white/6 bg-[var(--pv-bg-card)] p-4 transition-colors hover:border-white/12 hover:bg-white/6"
             >
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500/15 text-sm text-emerald-400">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--pv-accent-soft)] text-sm text-[var(--pv-accent)]">
                   {politician.name.charAt(0)}
                 </div>
                 <div className="min-w-0">
-                  <div className="truncate font-medium text-white">{politician.name}</div>
-                  <div className="text-xs text-[#6b7280]">
+                  <div className="truncate font-medium text-[var(--pv-text-primary)]">
+                    {politician.name}
+                  </div>
+                  <div className="text-xs text-[var(--pv-text-muted)]">
                     {politician.party?.shortName ?? politician.party?.name ?? copy.independent}
                     {politician.chamber && <> | {copy.chamber[politician.chamber]}</>}
                     {politician.municipality && <> | {politician.municipality}</>}
@@ -360,7 +377,7 @@ export default async function PoliticiansPage({
                 </div>
               </div>
               <div className="mt-3 flex items-center justify-between gap-3 text-xs">
-                <span className="text-[#6b7280]">
+                <span className="text-[var(--pv-text-muted)]">
                   {copy.latest}:{" "}
                   {politician.statements[0]
                     ? new Date(politician.statements[0].spokenAt).toLocaleDateString(
@@ -368,7 +385,7 @@ export default async function PoliticiansPage({
                       )
                     : "-"}
                 </span>
-                <span className="text-sm text-emerald-400">
+                <span className="text-sm text-[var(--pv-accent)]">
                   {politician._count.statements.toLocaleString()} {copy.statements}
                 </span>
               </div>

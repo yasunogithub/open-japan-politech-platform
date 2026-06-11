@@ -29,10 +29,9 @@ export const metadata: Metadata = {
 
 const NAV_ITEMS = [
   { href: "/", label: "ホーム" },
-  { href: "/timeline", label: "時系列" },
-  { href: "/search", label: "検索" },
-  { href: "/topics", label: "トピック" },
   { href: "/politicians", label: "政治家" },
+  { href: "/topics", label: "トピック" },
+  { href: "/search", label: "検索" },
   { href: "/about", label: "概要" },
 ];
 

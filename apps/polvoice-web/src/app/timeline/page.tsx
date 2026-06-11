@@ -1,7 +1,7 @@
-import type { Prisma } from "@ojpp/db";
 import { prisma } from "@ojpp/db";
 import Link from "next/link";
 
+import { getLang, withLang } from "@/lib/i18n";
 import { getTopicDefinitions } from "@/lib/polvoice-topics";
 import { sanitizeStatementContent } from "@/lib/sanitize-statement-content";
 
@@ -129,7 +129,7 @@ export default async function TimelinePage({
   const params = await searchParams;
   const page = Math.max(1, Number(params.page) || 1);
   const order = (params.order === "asc" ? "asc" : "desc") as SortOrder;
-  const lang = (params.lang === "en" ? "en" : "ja") as LangKey;
+  const lang = getLang(params.lang) as LangKey;
   const limit = 20;
   const skip = (page - 1) * limit;
   const copy = COPY[lang];
@@ -140,7 +140,7 @@ export default async function TimelinePage({
   );
   const selectedTopic =
     topicParam && topicOptions.length > 0
-      ? topicOptions.find((topic) => topic.slug === topicParam) ?? null
+      ? (topicOptions.find((topic) => topic.slug === topicParam) ?? null)
       : null;
 
   const where: Record<string, unknown> = {};
@@ -192,9 +192,7 @@ export default async function TimelinePage({
                 topic: topicParam,
               })}
               className={`rounded px-3 py-2 transition-colors ${
-                lang === option
-                  ? "pv-badge"
-                  : "pv-outline-button"
+                lang === option ? "pv-badge" : "pv-outline-button"
               }`}
             >
               {option.toUpperCase()}
@@ -214,9 +212,7 @@ export default async function TimelinePage({
             topic: topicParam,
           })}
           className={`rounded px-3 py-2 text-xs transition-colors ${
-            order === "desc"
-              ? "pv-badge"
-              : "pv-outline-button"
+            order === "desc" ? "pv-badge" : "pv-outline-button"
           }`}
         >
           {copy.newer}
@@ -230,9 +226,7 @@ export default async function TimelinePage({
             topic: topicParam,
           })}
           className={`rounded px-3 py-2 text-xs transition-colors ${
-            order === "asc"
-              ? "pv-badge"
-              : "pv-outline-button"
+            order === "asc" ? "pv-badge" : "pv-outline-button"
           }`}
         >
           {copy.older}
@@ -251,7 +245,7 @@ export default async function TimelinePage({
             <select
               name="topic"
               defaultValue={selectedTopic?.slug ?? ""}
-              className="rounded-lg border border-white/10 bg-[#0f172a] px-3 py-2 text-white outline-none focus:border-emerald-500/40"
+              className="rounded-lg border border-[var(--pv-border-card)] bg-[var(--pv-bg-secondary)] px-3 py-2 text-[var(--pv-text-primary)] outline-none focus:border-[var(--pv-border-card-hover)]"
             >
               <option value="">{copy.topicAll}</option>
               {topicOptions.map((topicOption) => (
@@ -263,36 +257,48 @@ export default async function TimelinePage({
           </label>
           <button
             type="submit"
-            className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs text-[#8b949e] transition-colors hover:border-white/20 hover:text-white"
+            className="rounded-lg border border-[var(--pv-border-card)] bg-[var(--pv-bg-card)] px-3 py-2 text-xs text-[var(--pv-text-secondary)] transition-colors hover:border-[var(--pv-border-card-hover)] hover:text-[var(--pv-text-primary)]"
           >
             {copy.topicApply}
           </button>
         </form>
-        <a href={`/api/export/statements?${exportParams.toString()}`} className="pv-outline-button rounded px-3 py-2 text-xs">
+        <a
+          href={`/api/export/statements?${exportParams.toString()}`}
+          className="pv-outline-button rounded px-3 py-2 text-xs"
+        >
           {copy.topicExport}
         </a>
       </div>
 
       {selectedTopic && (
-        <div className="mb-6 rounded-xl border border-white/10 bg-white/3 p-5 text-sm text-[#8b949e]">
+        <div className="mb-6 rounded-xl border border-[var(--pv-border-card)] bg-[var(--pv-bg-card)] p-5 text-sm text-[var(--pv-text-secondary)]">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <div className="text-xs uppercase tracking-wide text-[#6b7280]">{copy.topicFilterTitle}</div>
-              <h2 className="text-lg font-semibold text-white">{selectedTopic.label}</h2>
+              <div className="text-xs uppercase tracking-wide text-[var(--pv-text-muted)]">
+                {copy.topicFilterTitle}
+              </div>
+              <h2 className="text-lg font-semibold text-[var(--pv-text-primary)]">
+                {selectedTopic.label}
+              </h2>
             </div>
             <Link
-              href={`/topics/${selectedTopic.slug}${lang === "en" ? "?lang=en" : ""}`}
-              className="text-xs text-emerald-400 hover:text-emerald-300"
+              href={withLang(`/topics/${selectedTopic.slug}`, lang)}
+              className="text-xs text-[var(--pv-accent)] hover:opacity-80"
             >
               {copy.topicOverviewLink} &rarr;
             </Link>
           </div>
-          <p className="mt-3 text-sm text-[#c9d1d9]">{selectedTopic.description}</p>
+          <p className="mt-3 text-sm text-[var(--pv-text-secondary)]">
+            {selectedTopic.description}
+          </p>
           {selectedTopic.aliases.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-2 text-xs">
-              <span className="text-[#6b7280]">{copy.topicAliasLabel}:</span>
+              <span className="text-[var(--pv-text-muted)]">{copy.topicAliasLabel}:</span>
               {selectedTopic.aliases.map((alias) => (
-                <span key={alias} className="rounded-full border border-white/10 px-2 py-1 text-[#8b949e]">
+                <span
+                  key={alias}
+                  className="rounded-full border border-[var(--pv-border-card)] px-2 py-1 text-[var(--pv-text-secondary)]"
+                >
                   {alias}
                 </span>
               ))}
@@ -313,12 +319,14 @@ export default async function TimelinePage({
                 <div className="absolute top-2 left-2.5 h-3 w-3 rounded-full border-2 border-[var(--pv-accent)] bg-[var(--pv-bg-primary)]" />
 
                 <Link
-                  href={`/statements/${stmt.id}${lang === "en" ? "?lang=en" : ""}`}
+                  href={withLang(`/statements/${stmt.id}`, lang)}
                   className="pv-card pv-card-hover block rounded-lg p-4"
                 >
                   <div className="flex items-center gap-2 text-sm text-[var(--pv-text-secondary)]">
                     <time className="font-mono text-xs text-[var(--pv-accent)]">
-                      {new Date(stmt.spokenAt).toLocaleDateString(lang === "ja" ? "ja-JP" : "en-US")}
+                      {new Date(stmt.spokenAt).toLocaleDateString(
+                        lang === "ja" ? "ja-JP" : "en-US",
+                      )}
                     </time>
                     <span className="pv-badge rounded px-1.5 py-0.5 text-xs">
                       {SOURCE_LABELS[stmt.source]?.[lang] ?? stmt.source}

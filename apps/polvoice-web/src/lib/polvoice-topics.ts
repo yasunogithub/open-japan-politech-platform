@@ -35,10 +35,11 @@ function normalizeTopicDefinition(raw: unknown): PolvoiceTopicDefinition | null 
   const candidate = raw as Record<string, unknown>;
   const slug = typeof candidate.slug === "string" ? candidate.slug.trim() : "";
   const label = typeof candidate.label === "string" ? candidate.label.trim() : "";
-  const description =
-    typeof candidate.description === "string" ? candidate.description.trim() : "";
+  const description = typeof candidate.description === "string" ? candidate.description.trim() : "";
   const aliases = Array.isArray(candidate.aliases)
-    ? candidate.aliases.filter((value): value is string => typeof value === "string").map((value) => value.trim())
+    ? candidate.aliases
+        .filter((value): value is string => typeof value === "string")
+        .map((value) => value.trim())
     : [];
   const searchTerms = Array.isArray(candidate.searchTerms)
     ? candidate.searchTerms

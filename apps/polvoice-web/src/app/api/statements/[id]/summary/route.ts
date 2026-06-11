@@ -6,10 +6,7 @@ import { generateStatementSummary } from "@/lib/generate-statement-summary";
 
 export const dynamic = "force-dynamic";
 
-export async function POST(
-  _request: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
+export async function POST(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
 

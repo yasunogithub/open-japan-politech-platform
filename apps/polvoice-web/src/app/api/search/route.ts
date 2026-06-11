@@ -64,11 +64,7 @@ export async function GET(request: NextRequest) {
   }
 }
 
-async function keywordSearch(
-  q: string,
-  filters: Record<string, unknown>,
-  limit: number,
-) {
+async function keywordSearch(q: string, filters: Record<string, unknown>, limit: number) {
   const where = {
     ...filters,
     OR: [
@@ -100,11 +96,7 @@ async function keywordSearch(
   });
 }
 
-async function semanticSearch(
-  q: string,
-  filters: Record<string, unknown>,
-  limit: number,
-) {
+async function semanticSearch(q: string, filters: Record<string, unknown>, limit: number) {
   await loadEmbeddings();
   if (!embeddingCache || !vocabularyCache) {
     return jsonResponse({ error: "Embeddings not available" }, 503);
@@ -150,11 +142,7 @@ async function semanticSearch(
   });
 }
 
-async function hybridSearch(
-  q: string,
-  filters: Record<string, unknown>,
-  limit: number,
-) {
+async function hybridSearch(q: string, filters: Record<string, unknown>, limit: number) {
   await loadEmbeddings();
 
   // Get keyword results (IDs + count)
@@ -254,7 +242,11 @@ function buildVocabulary(documents: string[]): { terms: string[]; idf: number[] 
   return { terms, idf };
 }
 
-function embed(text: string, vocab: { terms: string[]; idf: number[] }, targetDim: number): number[] {
+function embed(
+  text: string,
+  vocab: { terms: string[]; idf: number[] },
+  targetDim: number,
+): number[] {
   const tokens = tokenize(text);
   const tf = new Map<string, number>();
   for (const t of tokens) tf.set(t, (tf.get(t) ?? 0) + 1);
@@ -267,7 +259,9 @@ function embed(text: string, vocab: { terms: string[]; idf: number[] }, targetDi
 
 function cosineSimilarity(a: number[], b: number[]): number {
   const len = Math.min(a.length, b.length);
-  let dot = 0, normA = 0, normB = 0;
+  let dot = 0,
+    normA = 0,
+    normB = 0;
   for (let i = 0; i < len; i++) {
     dot += a[i] * b[i];
     normA += a[i] * a[i];

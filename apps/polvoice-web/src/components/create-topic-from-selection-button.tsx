@@ -3,11 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-export function CreateTopicFromSelectionButton({
-  lang = "ja",
-}: {
-  lang?: "ja" | "en";
-}) {
+export function CreateTopicFromSelectionButton({ lang = "ja" }: { lang?: "ja" | "en" }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
 

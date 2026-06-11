@@ -1,8 +1,8 @@
 export const dynamic = "force-dynamic";
 
 import { handleApiError } from "@ojpp/api";
-import { prisma } from "@ojpp/db";
 import type { Prisma, StatementSource } from "@ojpp/db";
+import { prisma } from "@ojpp/db";
 import type { NextRequest } from "next/server";
 
 import { getTopicBySlug } from "@/lib/polvoice-topics";
@@ -92,7 +92,9 @@ export async function GET(request: NextRequest) {
           escapeCsv(statement.spokenAt.toISOString()),
           escapeCsv(statement.source),
           escapeCsv(statement.politician.name),
-          escapeCsv(statement.politician.party?.shortName ?? statement.politician.party?.name ?? ""),
+          escapeCsv(
+            statement.politician.party?.shortName ?? statement.politician.party?.name ?? "",
+          ),
           escapeCsv(statement.politician.chamber ?? ""),
           escapeCsv(statement.politician.municipality ?? ""),
           escapeCsv(statement.meetingName ?? ""),

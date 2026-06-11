@@ -10,12 +10,14 @@ interface Match {
 }
 
 function findMatches(text: string, topics: PolvoiceTopicDefinition[]): Match[] {
-  const candidates = topics.flatMap((topic) =>
-    [topic.label, ...topic.aliases].map((term) => ({
-      term,
-      slug: topic.slug,
-    })),
-  ).sort((a, b) => b.term.length - a.term.length);
+  const candidates = topics
+    .flatMap((topic) =>
+      [topic.label, ...topic.aliases].map((term) => ({
+        term,
+        slug: topic.slug,
+      })),
+    )
+    .sort((a, b) => b.term.length - a.term.length);
 
   const matches: Match[] = [];
   const occupied = new Array<boolean>(text.length).fill(false);

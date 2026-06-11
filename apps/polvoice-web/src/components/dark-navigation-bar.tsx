@@ -39,16 +39,16 @@ export function DarkNavigationBar({ items }: DarkNavigationBarProps) {
         </a>
 
         <div className="hidden items-center md:flex">
-          <nav className="flex items-center gap-8 text-sm">
-          {items.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="relative text-[var(--pv-text-secondary)] transition-colors duration-200 hover:text-[var(--pv-accent)] after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:w-0 after:bg-[var(--pv-accent)] after:transition-all after:duration-300 hover:after:w-full"
-            >
-              {item.label}
-            </a>
-          ))}
+          <nav aria-label="メインナビゲーション" className="flex items-center gap-8 text-sm">
+            {items.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="relative text-[var(--pv-text-secondary)] transition-colors duration-200 hover:text-[var(--pv-accent)] after:absolute after:-bottom-1 after:left-0 after:h-0.5 after:w-0 after:bg-[var(--pv-accent)] after:transition-all after:duration-300 hover:after:w-full"
+              >
+                {item.label}
+              </a>
+            ))}
           </nav>
           <SiteThemeMenu />
         </div>
@@ -57,13 +57,30 @@ export function DarkNavigationBar({ items }: DarkNavigationBarProps) {
           type="button"
           className="p-2 text-[var(--pv-text-secondary)] md:hidden"
           onClick={() => setIsOpen(!isOpen)}
-          aria-label="Menu"
+          aria-label="メニューを開く"
+          aria-expanded={isOpen}
         >
-          <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg
+            className="h-6 w-6"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
             {isOpen ? (
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
             ) : (
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M4 6h16M4 12h16M4 18h16"
+              />
             )}
           </svg>
         </button>
@@ -72,6 +89,7 @@ export function DarkNavigationBar({ items }: DarkNavigationBarProps) {
       <AnimatePresence>
         {isOpen && (
           <motion.nav
+            aria-label="モバイルナビゲーション"
             className="overflow-hidden border-t border-[var(--pv-border-card)] bg-[var(--pv-nav-bg-scrolled)] px-6 py-4 backdrop-blur-xl md:hidden"
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}

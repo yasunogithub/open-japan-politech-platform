@@ -12,8 +12,8 @@ function resolveProvider(
       apiKey: apiKeyOverride,
       model:
         providerOverride === "openai"
-          ? process.env.OPENAI_MODEL ?? "gpt-5-mini"
-          : process.env.ANTHROPIC_MODEL ?? "claude-sonnet-4-5",
+          ? (process.env.OPENAI_MODEL ?? "gpt-5-mini")
+          : (process.env.ANTHROPIC_MODEL ?? "claude-sonnet-4-5"),
     };
   }
 
@@ -36,7 +36,12 @@ function resolveProvider(
   return null;
 }
 
-function buildPrompt(input: { title: string; politicianName: string; meetingName: string | null; content: string }) {
+function buildPrompt(input: {
+  title: string;
+  politicianName: string;
+  meetingName: string | null;
+  content: string;
+}) {
   const cleaned = sanitizeStatementContent(input.content);
   return {
     system:
@@ -129,7 +134,9 @@ export async function generateStatementSummary(input: {
 }) {
   const providerConfig = resolveProvider(input.provider, input.apiKey);
   if (!providerConfig) {
-    throw new Error("AI APIキーが未設定です。OPENAI_API_KEY または ANTHROPIC_API_KEY を設定してください。");
+    throw new Error(
+      "AI APIキーが未設定です。OPENAI_API_KEY または ANTHROPIC_API_KEY を設定してください。",
+    );
   }
 
   const { system, user } = buildPrompt(input);

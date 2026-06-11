@@ -17,11 +17,7 @@ function applyTheme(theme: SiteTheme) {
   document.documentElement.dataset.pvTheme = theme;
 }
 
-export function SiteThemeMenu({
-  mobile = false,
-}: {
-  mobile?: boolean;
-}) {
+export function SiteThemeMenu({ mobile = false }: { mobile?: boolean }) {
   const [theme, setTheme] = useState<SiteTheme>("emerald-slate");
 
   useEffect(() => {
@@ -51,8 +47,16 @@ export function SiteThemeMenu({
   };
 
   return (
-    <div className={mobile ? "mt-4 border-t border-[var(--pv-border-card)] pt-4" : "ml-4 flex items-center gap-2"}>
-      <span className={`text-xs text-[var(--pv-text-muted)] ${mobile ? "mb-2 block" : ""}`}>テーマ</span>
+    <div
+      className={
+        mobile
+          ? "mt-4 border-t border-[var(--pv-border-card)] pt-4"
+          : "ml-4 flex items-center gap-2"
+      }
+    >
+      <span className={`text-xs text-[var(--pv-text-muted)] ${mobile ? "mb-2 block" : ""}`}>
+        テーマ
+      </span>
       <div className={mobile ? "flex flex-wrap gap-2" : "flex flex-wrap gap-2"}>
         {OPTIONS.map((option) => (
           <button
