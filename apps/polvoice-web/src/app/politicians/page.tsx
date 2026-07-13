@@ -137,11 +137,16 @@ export default async function PoliticiansPage({
   const sort = (
     params.sort === "count" || params.sort === "name" ? params.sort : "latest"
   ) as SortKey;
+  const municipalityParam = params.municipality?.trim() || undefined;
   const scope = (
-    params.scope === "national" || params.scope === "local" ? params.scope : "all"
+    params.scope === "national" || params.scope === "local"
+      ? params.scope
+      : municipalityParam
+        ? "local"
+        : "all"
   ) as ScopeKey;
   const lang = getLang(params.lang) as LangKey;
-  const municipality = scope === "local" ? params.municipality?.trim() || undefined : undefined;
+  const municipality = scope === "local" ? municipalityParam : undefined;
   const copy = COPY[lang];
 
   const where: {
@@ -258,7 +263,7 @@ export default async function PoliticiansPage({
           className={`rounded-xl border p-4 transition-colors ${
             scope === "national"
               ? "border-[var(--pv-border-card-hover)] bg-[var(--pv-accent-soft)]"
-              : "border-[var(--pv-border-card)] bg-[var(--pv-bg-card)] hover:border-white/15"
+              : "border-[var(--pv-border-card)] bg-[var(--pv-bg-card)] hover:border-[var(--pv-border-card-hover)]"
           }`}
         >
           <div className="text-xs text-[var(--pv-text-muted)]">{copy.nationalCount}</div>
@@ -271,7 +276,7 @@ export default async function PoliticiansPage({
           className={`rounded-xl border p-4 transition-colors ${
             scope === "local"
               ? "border-[var(--pv-border-card-hover)] bg-[var(--pv-accent-soft)]"
-              : "border-[var(--pv-border-card)] bg-[var(--pv-bg-card)] hover:border-white/15"
+              : "border-[var(--pv-border-card)] bg-[var(--pv-bg-card)] hover:border-[var(--pv-border-card-hover)]"
           }`}
         >
           <div className="text-xs text-[var(--pv-text-muted)]">{copy.localCount}</div>
@@ -359,7 +364,7 @@ export default async function PoliticiansPage({
             <Link
               key={politician.id}
               href={`/politicians/${politician.id}`}
-              className="rounded-lg border border-white/6 bg-[var(--pv-bg-card)] p-4 transition-colors hover:border-white/12 hover:bg-white/6"
+              className="pv-card pv-card-hover rounded-lg p-4"
             >
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--pv-accent-soft)] text-sm text-[var(--pv-accent)]">

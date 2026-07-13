@@ -65,8 +65,9 @@ export interface SpeechBlock {
  * Returns years like ["2025", "2024", "2023", ...]
  */
 export async function listAvailableYears(): Promise<string[]> {
-  const html = await rateLimitedFetch(`${BASE_URL}?ACT=100&${COMMON_PARAMS}`);
-  const yearPattern = /href="voiweb\.exe\?ACT=100[^"]*YEAR=(\d{4})"/g;
+  const url = `${BASE_URL}?ACT=100&${COMMON_PARAMS}`;
+  const html = await rateLimitedFetch(url);
+  const yearPattern = /href="voiweb\.exe\?ACT=100[^"]*YEAR=(\d{4})"/gi;
   const years: string[] = [];
   let match: RegExpExecArray | null;
   while ((match = yearPattern.exec(html)) !== null) {

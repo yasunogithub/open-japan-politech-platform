@@ -43,7 +43,7 @@ async function main() {
     years = [yearArg];
   } else {
     years = await listAvailableYears();
-    console.log(`Available years: ${years.join(", ")}`);
+    console.log(`Available years: [${years.join(", ")}]`);
   }
 
   let totalIngested = 0;
